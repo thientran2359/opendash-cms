@@ -346,7 +346,7 @@ export function TermEditPage({
       )}
 
       <div data-extension-slot="term-before-core" aria-hidden="true" />
-      <form onSubmit={submit} className="min-w-0 space-y-4 rounded-xl border border-zinc-200 bg-white p-5" aria-label={__("Taxonomy edit form")}>
+      <form onSubmit={submit} className={`min-w-0 space-y-4 rounded-xl border border-zinc-200 p-4 sm:p-5 ${embedded ? 'bg-zinc-50/40' : 'bg-white'}`} aria-label={__("Taxonomy edit form")}>
         <label className="flex flex-col gap-1 text-sm font-medium text-zinc-800" htmlFor="term-name">
           <span>{__("Name *")}</span>
           <input id="term-name" className={fieldClass} maxLength={120} required disabled={busy || !canEditCore}
@@ -453,7 +453,7 @@ export function TermEditPage({
         )}
 
         <div className="flex flex-wrap gap-2.5 pt-1">
-          <AdminButton type="submit" variant="primary" size="md"
+          <AdminButton type="submit" variant="primary" size="md" loading={busy}
             disabled={busy || conflict || !csrfToken || !dirty || (!canEditCore && !editorConfig?.groups.some(group => group.fields.some(field => !group.read_only_keys.includes(field.key)))) || (mode === 'new' && (!canCreate || providerUnavailable))}>
             {busy ? __("Saving...") : mode === 'new' ? __("Create new") : __("Save changes")}
           </AdminButton>

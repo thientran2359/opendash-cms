@@ -31,12 +31,15 @@ export const TermSeoFields: React.FC<TermSeoFieldsProps> = ({
   return (
     <fieldset
       disabled={disabled || editorRestricted}
-      className="space-y-3 rounded-lg border border-zinc-200 bg-zinc-50/60 p-4"
+      className="m-0 min-w-0 space-y-3 rounded-lg border border-zinc-200 bg-white p-4"
       data-testid="term-seo-fields"
     >
-      <legend className="px-1 text-xs font-semibold uppercase tracking-wide text-zinc-800">
+      <legend className="sr-only">
         {__("SEO metadata")}
       </legend>
+      <h3 className="text-xs font-semibold uppercase tracking-wide text-zinc-700">
+        {__("SEO metadata")}
+      </h3>
       {editorRestricted && (
         <p className="text-xs text-zinc-500">
           {__("Only admins can modify archive SEO metadata for terms.")}
@@ -127,7 +130,7 @@ export const TermSeoFields: React.FC<TermSeoFieldsProps> = ({
       <label className="flex items-center gap-2 text-xs text-zinc-800">
         <input
           type="checkbox"
-          className="h-4 w-4 rounded border-zinc-300 accent-sky-600"
+          className="h-4 w-4 rounded border-zinc-300 accent-od-accent focus-visible:outline-2 focus-visible:outline-od-accent"
           checked={value.noindex}
           onChange={e => onChange({ ...value, noindex: e.target.checked })}
         />

@@ -973,7 +973,7 @@ export const ContentTypeSchemaSettings: React.FC<ContentTypeSchemaSettingsProps>
                 onSelectTypeKey(ct.descriptor.key);
               }}
               className={
-                'inline-flex h-8 items-center rounded-md px-3 text-xs font-medium transition-colors ' +
+                'inline-flex h-8 items-center rounded-md px-3 text-xs font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-od-accent ' +
                 (active
                   ? 'bg-od-accent text-white shadow-2xs'
                   : 'border border-zinc-300 bg-white text-zinc-700 hover:border-zinc-400 hover:bg-zinc-50')
@@ -1015,7 +1015,7 @@ export const ContentTypeSchemaSettings: React.FC<ContentTypeSchemaSettingsProps>
 
         return (
           <div className="space-y-4">
-            <div className="rounded-xl border border-zinc-200 bg-white px-5 pt-5 pb-0">
+            <div className="rounded-xl border border-zinc-200 bg-zinc-50/50 px-4 pt-4 pb-0 sm:px-5">
               <div className="flex flex-wrap items-start justify-between gap-3 pb-4">
                 <div>
                   <div className="flex flex-wrap items-center gap-2">
@@ -1057,6 +1057,7 @@ export const ContentTypeSchemaSettings: React.FC<ContentTypeSchemaSettingsProps>
                 ariaLabel={__("Content type configuration sections")}
                 testId="content-type-tabs"
                 idPrefix="content-type"
+                wrap
                 className="border-b-0"
               />
             </div>
@@ -1144,7 +1145,7 @@ export const ContentTypeSchemaSettings: React.FC<ContentTypeSchemaSettingsProps>
               id="content-type-panel-taxonomies"
               labelledBy="content-type-tab-taxonomies"
             >
-              <section className="rounded-xl border border-zinc-200 bg-white p-5" aria-label={__("Taxonomies applicable to the content type")}>
+              <section className="space-y-4 pt-1" aria-label={__("Taxonomies applicable to the content type")}>
                 <div className="flex flex-wrap items-start justify-between gap-2">
                   <div>
                     <h3 className="text-base font-semibold text-zinc-950">{__("Applicable taxonomies")}</h3>
@@ -1171,7 +1172,7 @@ export const ContentTypeSchemaSettings: React.FC<ContentTypeSchemaSettingsProps>
                             (def.provider_status === 'active' && def.declaration_state === 'declared')
                             || taxonomyDraft.includes(def.key)).map(def => (
                             <label key={def.key} className="flex items-start gap-2.5 rounded-lg border border-zinc-200 bg-zinc-50/40 p-3 text-sm text-zinc-700 hover:border-zinc-300">
-                              <input type="checkbox" className="mt-1" checked={taxonomyDraft.includes(def.key)}
+                              <input type="checkbox" className="mt-0.5 h-4 w-4 shrink-0 rounded border-zinc-300 accent-od-accent focus-visible:outline-2 focus-visible:outline-od-accent" checked={taxonomyDraft.includes(def.key)}
                                 disabled={!canEditTaxonomies || !csrfToken || taxonomyBusy || savingSettings
                                   || (!taxonomyDraft.includes(def.key) &&
                                     (def.provider_status !== 'active' || def.declaration_state !== 'declared'))}
@@ -1192,7 +1193,7 @@ export const ContentTypeSchemaSettings: React.FC<ContentTypeSchemaSettingsProps>
                           ))}
                           {taxonomyDraft.filter(key => !taxonomyLoaded.available.some(def => def.key === key)).map(key => (
                             <label key={key} className="flex items-start gap-2.5 rounded-lg border border-amber-300 bg-amber-50/50 p-3 text-sm text-amber-950">
-                              <input type="checkbox" checked disabled={!canEditTaxonomies || taxonomyBusy || savingSettings}
+                              <input type="checkbox" className="mt-0.5 h-4 w-4 shrink-0 rounded border-zinc-300 accent-od-accent focus-visible:outline-2 focus-visible:outline-od-accent" checked disabled={!canEditTaxonomies || taxonomyBusy || savingSettings}
                                 onChange={() => {
                                   const next = taxonomyDraft.filter(value => value !== key);
                                   setTaxonomyDraft(next);

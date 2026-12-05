@@ -213,7 +213,7 @@ export function ContactFormSheetPanel({ formId, csrfToken, onDirtyChange, onApiE
     <div
       id="contact-form-sheets-panel"
       data-testid="contact-form-sheets-panel"
-      className="max-w-3xl space-y-3 rounded-lg border border-zinc-200 bg-white p-4"
+      className="space-y-4 rounded-xl border border-zinc-200 bg-zinc-50/50 p-4 sm:p-5"
     >
       <div>
         <h3 className="text-sm font-semibold text-zinc-950">{__("Google Sheets sync (Apps Script)")}</h3>
@@ -223,26 +223,29 @@ export function ContactFormSheetPanel({ formId, csrfToken, onDirtyChange, onApiE
       </div>
 
       {errorMessage && (
-        <AdminAlert tone="error">
-          {errorMessage}
-          {!config && (
-            <AdminButton onClick={() => void load()} disabled={busy}>{__("Retry")}</AdminButton>
-          )}
-          {conflict && (
-            <AdminButton onClick={() => void reviewLatest()} disabled={busy}>
-              {__("Review latest settings and keep changes")}
-            </AdminButton>
-          )}
+        <AdminAlert tone="error" className="flex flex-wrap items-center justify-between gap-2">
+          <span>{errorMessage}</span>
+          <div className="flex flex-wrap gap-2">
+            {!config && (
+              <AdminButton variant="secondary" size="sm" onClick={() => void load()} disabled={busy}>{__("Retry")}</AdminButton>
+            )}
+            {conflict && (
+              <AdminButton variant="secondary" size="sm" onClick={() => void reviewLatest()} disabled={busy}>
+                {__("Review latest settings and keep changes")}
+              </AdminButton>
+            )}
+          </div>
         </AdminAlert>
       )}
       {notice && <AdminAlert tone="success">{notice}</AdminAlert>}
 
-      <fieldset disabled={busy || !config} className="space-y-3">
+      <fieldset disabled={busy || !config} className="m-0 min-w-0 space-y-3 border-0 p-0">
         <label className="flex items-center gap-2 text-sm font-medium text-zinc-800">
           <input
             type="checkbox"
             checked={enabled}
             onChange={(e) => setEnabled(e.target.checked)}
+            className="h-4 w-4 rounded border-zinc-300 accent-od-accent focus-visible:outline-2 focus-visible:outline-od-accent"
           />
           {__("Enable Google Sheets sync for this form")}
         </label>
@@ -255,7 +258,7 @@ export function ContactFormSheetPanel({ formId, csrfToken, onDirtyChange, onApiE
               value={webhookUrl}
               onChange={(e) => setWebhookUrl(e.target.value)}
               placeholder="https://script.google.com/macros/s/.../exec"
-              className="mt-1 w-full rounded border border-zinc-300 px-2.5 py-1.5 text-sm"
+              className="mt-1 h-9 w-full min-w-0 rounded-md border border-zinc-300 bg-white px-3 text-sm text-zinc-900 focus-visible:outline-2 focus-visible:outline-od-accent disabled:opacity-50"
             />
           </label>
           <label className="block text-xs font-medium text-zinc-700">
@@ -265,69 +268,72 @@ export function ContactFormSheetPanel({ formId, csrfToken, onDirtyChange, onApiE
               value={sheetName}
               onChange={(e) => setSheetName(e.target.value)}
               placeholder="Sheet1"
-              className="mt-1 w-full rounded border border-zinc-300 px-2.5 py-1.5 text-sm"
+              className="mt-1 h-9 w-full min-w-0 rounded-md border border-zinc-300 bg-white px-3 text-sm text-zinc-900 focus-visible:outline-2 focus-visible:outline-od-accent disabled:opacity-50"
             />
           </label>
         </div>
 
-        <div className="space-y-2 rounded border border-zinc-100 bg-zinc-50 p-3">
+        <div className="space-y-2.5 rounded-lg border border-zinc-200 bg-white p-3.5">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <span className="text-xs font-medium text-zinc-700">
               {__("Shared secret (optional)")} ·{' '}
               <strong>{config?.has_secret ? __("Configured") : __("Not set")}</strong>
             </span>
-            <button
+            <AdminButton
               type="button"
+              variant="secondary"
+              size="sm"
               onClick={() => {
                 setSecretMode('replace');
                 setSecretValue(generateSharedSecret());
                 setSecretVisible(true);
               }}
-              className="rounded border border-zinc-300 bg-white px-2 py-1 text-xs font-medium text-zinc-800 hover:bg-zinc-100"
             >
               {__("Generate secret")}
-            </button>
+            </AdminButton>
           </div>
-          <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+          <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
             <select
               aria-label={__("Shared secret action")}
               value={secretMode}
               onChange={(e) => setSecretMode(e.target.value as SheetSecretUpdateMode)}
-              className="w-full rounded border border-zinc-300 bg-white px-2.5 py-1.5 text-xs"
+              className="h-9 w-full min-w-0 rounded-md border border-zinc-300 bg-white px-2.5 text-sm text-zinc-900 focus-visible:outline-2 focus-visible:outline-od-accent disabled:opacity-50"
             >
               <option value="keep">{__("Keep current secret")}</option>
               <option value="replace">{__("Set a new secret")}</option>
               <option value="clear">{__("Clear secret")}</option>
             </select>
             {secretMode === 'replace' && (
-              <div className="flex items-center gap-1.5">
+              <div className="flex items-center gap-2">
                 <input
                   type={secretVisible ? 'text' : 'password'}
                   aria-label={__("New shared secret")}
                   value={secretValue}
                   onChange={(e) => setSecretValue(e.target.value)}
                   placeholder={__("Enter shared secret")}
-                  className="w-full rounded border border-zinc-300 bg-white px-2.5 py-1.5 text-xs"
+                  className="h-9 w-full min-w-0 rounded-md border border-zinc-300 bg-white px-3 text-sm text-zinc-900 focus-visible:outline-2 focus-visible:outline-od-accent disabled:opacity-50"
                 />
-                <button
+                <AdminButton
                   type="button"
+                  variant="secondary"
+                  size="md"
                   onClick={() => setSecretVisible((v) => !v)}
-                  className="rounded border border-zinc-300 bg-white px-2 py-1.5 text-xs text-zinc-700 hover:bg-zinc-100"
                 >
                   {secretVisible ? __("Hide") : __("Show")}
-                </button>
+                </AdminButton>
               </div>
             )}
           </div>
         </div>
 
         <div className="flex flex-wrap items-center gap-2 pt-1">
-          <AdminButton type="button" variant="primary" disabled={busy} onClick={() => void handleSave(false)}>
+          <AdminButton type="button" variant="primary" size="md" disabled={busy} onClick={() => void handleSave(false)}>
             {__("Save Google Sheets settings")}
           </AdminButton>
           <AdminButton
             type="button"
             variant="secondary"
+            size="md"
             disabled={busy || !webhookUrl.trim()}
             onClick={() => void handleSave(true)}
           >
@@ -336,7 +342,7 @@ export function ContactFormSheetPanel({ formId, csrfToken, onDirtyChange, onApiE
         </div>
       </fieldset>
 
-      <details className="rounded border border-zinc-200 bg-zinc-50 p-3 text-xs text-zinc-700">
+      <details className="rounded-lg border border-zinc-200 bg-white p-3.5 text-xs text-zinc-700">
         <summary className="cursor-pointer font-semibold text-zinc-900">
           {__("Setup guide & Apps Script code (3 steps)")}
         </summary>
@@ -345,16 +351,17 @@ export function ContactFormSheetPanel({ formId, csrfToken, onDirtyChange, onApiE
           <li>{__("Click Deploy -> New deployment -> Web app, set Execute as: Me, Who has access: Anyone, and authorize.")}</li>
           <li>{__("Copy the /exec Web App URL, paste it into Apps Script Web App URL above, and click Save & test connection.")}</li>
         </ol>
-        <div className="mt-2 flex items-center justify-between gap-2">
+        <div className="mt-2.5 flex items-center justify-between gap-2">
           <span className="font-medium text-zinc-800">Code.gs</span>
-          <button
+          <AdminButton
             type="button"
+            variant="secondary"
+            size="sm"
             data-testid="copy-apps-script-btn"
             onClick={() => void handleCopyScript()}
-            className="rounded border border-zinc-300 bg-white px-2.5 py-1 text-xs font-medium text-zinc-800 hover:bg-zinc-100"
           >
             {copied ? __("Copied Apps Script code") : __("Copy Apps Script")}
-          </button>
+          </AdminButton>
         </div>
         <pre
           data-testid="apps-script-snippet"

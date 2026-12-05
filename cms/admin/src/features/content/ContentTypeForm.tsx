@@ -284,95 +284,104 @@ export const ContentTypeForm: React.FC<ContentTypeFormProps> = ({
       </label>
 
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
-        <fieldset className="space-y-3 rounded-lg border border-zinc-200 bg-white p-3.5">
-          <legend className="px-1 text-xs font-semibold uppercase tracking-wide text-zinc-700">{__("Content type behavior")}</legend>
+        <div className="space-y-3 rounded-lg border border-zinc-200 bg-white p-4">
+          <h4 className="text-xs font-semibold uppercase tracking-wide text-zinc-700">{__("Content type behavior")}</h4>
           <label className="flex items-center gap-2 text-sm text-zinc-800">
             <input type="checkbox" checked={draft.isPublic} disabled={disabled}
+              className="h-4 w-4 shrink-0 rounded border-zinc-300 accent-od-accent focus-visible:outline-2 focus-visible:outline-od-accent"
               onChange={e => update({ isPublic: e.target.checked })} />
             <span>{__("Public entries (public)")}</span>
           </label>
           <label className="flex items-center gap-2 text-sm text-zinc-800">
             <input type="checkbox" checked={draft.hasArchive} disabled={disabled}
+              className="h-4 w-4 shrink-0 rounded border-zinc-300 accent-od-accent focus-visible:outline-2 focus-visible:outline-od-accent"
               onChange={e => update({ hasArchive: e.target.checked })} />
             <span>{__("Enable archive (has_archive)")}</span>
           </label>
           <label className="flex items-center gap-2 text-sm text-zinc-800">
             <input type="checkbox" checked={draft.hierarchical} disabled={disabled}
+              className="h-4 w-4 shrink-0 rounded border-zinc-300 accent-od-accent focus-visible:outline-2 focus-visible:outline-od-accent"
               onChange={e => update({ hierarchical: e.target.checked })} />
             <span>{__("Hierarchical parent-child tree (hierarchical)")}</span>
           </label>
           <label className="flex items-center gap-2 text-sm text-zinc-800">
             <input type="checkbox" checked={draft.excludeFromSitemap} disabled={disabled}
+              className="h-4 w-4 shrink-0 rounded border-zinc-300 accent-od-accent focus-visible:outline-2 focus-visible:outline-od-accent"
               onChange={e => update({ excludeFromSitemap: e.target.checked })} />
             <span>{__("Exclude from sitemap.xml")}</span>
           </label>
-          <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
-            <label className="flex flex-col gap-1 text-xs font-medium text-zinc-800">
-              <span>{__("Publishing workflow")}</span>
-              <select className={SELECT_CLASS} value={draft.publication} disabled={disabled}
-                onChange={e => update({ publication: e.target.value as ContentPublicationPolicy })}>
-                <option value="immediate">{__("Publish immediately (immediate)")}</option>
-                <option value="draft_publish">{__("Save draft / Publish")}</option>
-              </select>
-            </label>
+          <label className="flex flex-col gap-1 text-xs font-medium text-zinc-800">
+            <span>{__("Publishing workflow")}</span>
+            <select className={SELECT_CLASS} value={draft.publication} disabled={disabled}
+              onChange={e => update({ publication: e.target.value as ContentPublicationPolicy })}>
+              <option value="immediate">{__("Publish immediately (immediate)")}</option>
+              <option value="draft_publish">{__("Save draft / Publish")}</option>
+            </select>
+          </label>
+          <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
             <label className="flex flex-col gap-1 text-xs font-medium text-zinc-800">
               <span>{__("URL rewrite base")}</span>
               <input type="text" className={`${INPUT_CLASS} font-mono`} value={draft.rewriteBase}
                 disabled={disabled} maxLength={64} placeholder={draft.key || 'projects'}
                 onChange={e => update({ rewriteBase: e.target.value })} />
             </label>
-          </div>
-          <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
             <label className="flex flex-col gap-1 text-xs font-medium text-zinc-800">
               <span>{__("Archive posts per page")}</span>
               <input type="number" min={1} max={100} className={INPUT_CLASS} value={draft.archivePerPage}
                 disabled={disabled} onChange={e => update({ archivePerPage: Number(e.target.value) || 12 })} />
             </label>
-            <label className="flex flex-col gap-1 text-xs font-medium text-zinc-800">
-              <span>{__("Default archive sort")}</span>
-              <select className={SELECT_CLASS} value={draft.defaultSort} disabled={disabled}
-                onChange={e => update({ defaultSort: e.target.value as ContentDefaultSort })}>
-                <option value="published_at_desc">{__("Newest published")}</option>
-                <option value="created_at_desc">{__("Newest created")}</option>
-                <option value="updated_at_desc">{__("Recently updated")}</option>
-                <option value="title_asc">{__("Title (A-Z)")}</option>
-                <option value="menu_order_asc">{__("Menu order ascending")}</option>
-              </select>
-            </label>
           </div>
-        </fieldset>
+          <label className="flex flex-col gap-1 text-xs font-medium text-zinc-800">
+            <span>{__("Default archive sort")}</span>
+            <select className={SELECT_CLASS} value={draft.defaultSort} disabled={disabled}
+              onChange={e => update({ defaultSort: e.target.value as ContentDefaultSort })}>
+              <option value="published_at_desc">{__("Newest published")}</option>
+              <option value="created_at_desc">{__("Newest created")}</option>
+              <option value="updated_at_desc">{__("Recently updated")}</option>
+              <option value="title_asc">{__("Title (A-Z)")}</option>
+              <option value="menu_order_asc">{__("Menu order ascending")}</option>
+            </select>
+          </label>
+        </div>
 
         <div className="space-y-4">
-          <fieldset className="space-y-2 rounded-lg border border-zinc-200 bg-white p-3.5">
-            <legend className="px-1 text-xs font-semibold uppercase tracking-wide text-zinc-700">{__("Editor screen features")}</legend>
-            <div className="grid grid-cols-1 gap-1.5 sm:grid-cols-2">
+          <div className="space-y-2.5 rounded-lg border border-zinc-200 bg-white p-4">
+            <h4 className="text-xs font-semibold uppercase tracking-wide text-zinc-700">{__("Editor screen features")}</h4>
+            <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
               {supportOptions.map(opt => (
                 <label key={opt.key} className="flex items-center gap-2 text-sm text-zinc-800">
                   <input type="checkbox" checked={draft.supports.includes(opt.key)} disabled={disabled}
+                    className="h-4 w-4 shrink-0 rounded border-zinc-300 accent-od-accent focus-visible:outline-2 focus-visible:outline-od-accent"
                     onChange={e => toggleSupport(opt.key, e.target.checked)} />
                   <span>{metadataLabel(opt, 'label', opt.label)}</span>
                 </label>
               ))}
             </div>
-          </fieldset>
+          </div>
 
-          <fieldset className="space-y-2.5 rounded-lg border border-zinc-200 bg-white p-3.5">
-            <legend className="px-1 text-xs font-semibold uppercase tracking-wide text-zinc-700">{__("Sidebar menu visibility")}</legend>
+          <div className="space-y-3 rounded-lg border border-zinc-200 bg-white p-4">
+            <h4 className="text-xs font-semibold uppercase tracking-wide text-zinc-700">{__("Sidebar menu visibility")}</h4>
             <label className="flex items-center gap-2 text-sm text-zinc-800">
               <input type="checkbox" checked={draft.showInMenu} disabled={disabled}
+                className="h-4 w-4 shrink-0 rounded border-zinc-300 accent-od-accent focus-visible:outline-2 focus-visible:outline-od-accent"
                 onChange={e => update({ showInMenu: e.target.checked })} />
               <span>{__("Show in admin sidebar")}</span>
             </label>
-            <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
+            <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
               <label className="flex flex-col gap-1 text-xs font-medium text-zinc-800">
                 <span>{__("Menu label override")}</span>
                 <input type="text" className={INPUT_CLASS} value={draft.menuName} disabled={disabled}
                   maxLength={100} onChange={e => update({ menuName: e.target.value })} />
               </label>
               <label className="flex flex-col gap-1 text-xs font-medium text-zinc-800">
+                <span>{__("Position (0-1000)")}</span>
+                <input type="number" min={0} max={1000} className={INPUT_CLASS} value={draft.menuPosition}
+                  disabled={disabled} onChange={e => update({ menuPosition: Number(e.target.value) || 0 })} />
+              </label>
+              <label className="flex flex-col gap-1 text-xs font-medium text-zinc-800 sm:col-span-2">
                 <span>{__("Menu icon")}</span>
-                <div className="flex items-center gap-1.5">
-                  <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded border border-zinc-200 bg-zinc-50 text-zinc-700">
+                <div className="flex items-center gap-2">
+                  <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-md border border-zinc-200 bg-zinc-50 text-zinc-700">
                     {draft.menuIcon ? <CoreIconSvg name={draft.menuIcon} size={16} /> : '—'}
                   </span>
                   <select className={SELECT_CLASS} value={draft.menuIcon} disabled={disabled}
@@ -384,29 +393,25 @@ export const ContentTypeForm: React.FC<ContentTypeFormProps> = ({
                   </select>
                 </div>
               </label>
-              <label className="flex flex-col gap-1 text-xs font-medium text-zinc-800">
-                <span>{__("Position (0-1000)")}</span>
-                <input type="number" min={0} max={1000} className={INPUT_CLASS} value={draft.menuPosition}
-                  disabled={disabled} onChange={e => update({ menuPosition: Number(e.target.value) || 0 })} />
-              </label>
             </div>
-          </fieldset>
+          </div>
         </div>
       </div>
 
       {availableTaxonomies.length > 0 && (
-        <fieldset className="space-y-2 rounded-lg border border-zinc-200 bg-white p-3.5">
-          <legend className="px-1 text-xs font-semibold uppercase tracking-wide text-zinc-700">{__("Attach taxonomies")}</legend>
+        <div className="space-y-2.5 rounded-lg border border-zinc-200 bg-white p-4">
+          <h4 className="text-xs font-semibold uppercase tracking-wide text-zinc-700">{__("Attach taxonomies")}</h4>
           <div className="flex flex-wrap gap-2">
             {availableTaxonomies.filter(t => t.provider_status === 'active' && t.declaration_state === 'declared').map(tax => (
-              <label key={tax.key} className="inline-flex items-center gap-1.5 rounded border border-zinc-200 bg-zinc-50 px-2.5 py-1 text-xs text-zinc-800">
+              <label key={tax.key} className="inline-flex items-center gap-1.5 rounded-md border border-zinc-200 bg-zinc-50 px-2.5 py-1.5 text-xs text-zinc-800">
                 <input type="checkbox" checked={draft.taxonomies.includes(tax.key)} disabled={disabled}
+                  className="h-4 w-4 shrink-0 rounded border-zinc-300 accent-od-accent focus-visible:outline-2 focus-visible:outline-od-accent"
                   onChange={e => toggleTaxonomy(tax.key, e.target.checked)} />
                 <span>{metadataLabel(tax, 'label', tax.label)} ({tax.key})</span>
               </label>
             ))}
           </div>
-        </fieldset>
+        </div>
       )}
 
       {error && <AdminAlert tone="error">{error}</AdminAlert>}

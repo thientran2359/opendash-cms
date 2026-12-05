@@ -2,7 +2,7 @@ import { enumLabel } from '../../i18n/enumLabels.ts';
 import { metadataLabel } from '../../i18n/metadata.ts';
 import { useEffect, useState } from 'react';
 import { useI18n } from '../../i18n/index.tsx';
-import { AdminAlert } from '../../components/AdminPrimitives.tsx';
+import { AdminAlert, AdminButton } from '../../components/AdminPrimitives.tsx';
 import { getContactSubmission, type ContactSubmissionDetail } from '../../api/contact.ts';
 import { getContactFormSheet, syncContactSubmissionSheet } from '../../api/contactSheets.ts';
 import { notifyContactSubmission } from '../../api/smtp.ts';
@@ -81,7 +81,7 @@ export function ContactMessageDetails({
       {error && <AdminAlert tone="error">{error}</AdminAlert>}
       {sheetError && <AdminAlert tone="error">{sheetError}</AdminAlert>}
 
-      <div className="mt-4 rounded border border-zinc-200 bg-zinc-50 p-3 text-sm">
+      <div className="mt-3 rounded-xl border border-zinc-200 bg-zinc-50/60 p-4 text-sm">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <strong className="text-zinc-900">
             {__("Message details #{{id}}", { id: selectedSub.id })}
@@ -126,12 +126,15 @@ export function ContactMessageDetails({
                       type="checkbox"
                       checked={ackDupRisk}
                       onChange={(e) => setAckDupRisk(e.target.checked)}
+                      className="h-4 w-4 rounded border-zinc-300 accent-od-accent focus-visible:outline-2 focus-visible:outline-od-accent"
                     />
                     {__("Acknowledge duplicate delivery risk (unknown)")}
                   </label>
                 )}
-                <button
+                <AdminButton
                   type="button"
+                  variant="secondary"
+                  size="sm"
                   disabled={busy || (latestEmail.state === 'unknown' && !ackDupRisk)}
                   onClick={async () => {
                     setBusy(true);
@@ -148,10 +151,9 @@ export function ContactMessageDetails({
                       setBusy(false);
                     }
                   }}
-                  className="rounded border border-zinc-300 bg-white px-2.5 py-1 text-xs font-medium text-zinc-700 hover:bg-zinc-100 disabled:opacity-50"
                 >
                   {__("Resend email notification")}
-                </button>
+                </AdminButton>
               </div>
             )}
           </div>
@@ -186,12 +188,15 @@ export function ContactMessageDetails({
                     type="checkbox"
                     checked={ackSheetDupRisk}
                     onChange={(e) => setAckSheetDupRisk(e.target.checked)}
+                    className="h-4 w-4 rounded border-zinc-300 accent-od-accent focus-visible:outline-2 focus-visible:outline-od-accent"
                   />
                   {__("Acknowledge duplicate Google Sheets row risk (unknown)")}
                 </label>
               )}
-              <button
+              <AdminButton
                 type="button"
+                variant="secondary"
+                size="sm"
                 data-testid="contact-sync-sheet-btn"
                 disabled={sheetBusy || (latestSheet?.state === 'unknown' && !ackSheetDupRisk)}
                 onClick={async () => {
@@ -214,10 +219,9 @@ export function ContactMessageDetails({
                     setSheetBusy(false);
                   }
                 }}
-                className="rounded border border-zinc-300 bg-white px-2.5 py-1 text-xs font-medium text-zinc-700 hover:bg-zinc-100 disabled:opacity-50"
               >
                 {latestSheet ? __("Retry Google Sheets sync") : __("Sync to Google Sheets")}
-              </button>
+              </AdminButton>
             </div>
           )}
         </div>

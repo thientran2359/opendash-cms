@@ -15,7 +15,7 @@ import {
   type ContactFormField,
   type ContactFormRecord,
 } from '../../api/contact.ts';
-import { AdminAlert, AdminTabPanel, AdminTabs } from '../../components/AdminPrimitives.tsx';
+import { AdminAlert, AdminButton, AdminTabPanel, AdminTabs } from '../../components/AdminPrimitives.tsx';
 import { ConfirmDialog } from '../../components/ConfirmDialog.tsx';
 type ContactTabId = 'forms' | 'inbox';
 
@@ -196,16 +196,17 @@ export function ContactPanel({ csrfToken, initialTab = 'forms', onDirtyChange, o
           <a
             href="#/settings/smtp"
             data-testid="contact-smtp-link"
-            className="inline-flex h-8 items-center rounded-md border border-zinc-300 bg-white px-2.5 text-xs font-medium text-zinc-800 no-underline hover:bg-zinc-50"
+            className="inline-flex h-8 items-center rounded-md border border-zinc-300 bg-white px-2.5 text-xs font-medium text-zinc-800 no-underline transition-colors hover:border-zinc-400 hover:bg-zinc-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-od-accent"
           >{__("Email notifications")}</a>
-          <button
+          <AdminButton
             type="button"
-            className="inline-flex h-8 items-center rounded-md border border-zinc-300 bg-white px-2.5 text-xs font-medium text-zinc-800 hover:bg-zinc-50"
+            variant="secondary"
+            size="sm"
             onClick={() => {
               selectForm(null);
               setActiveTab('forms');
             }}
-          >{__("+ New form")}</button>
+          >{__("+ New form")}</AdminButton>
         </div>
       </div>
 
@@ -228,30 +229,35 @@ export function ContactPanel({ csrfToken, initialTab = 'forms', onDirtyChange, o
         active={activeTab === 'forms'}
         id="contact-panel-forms"
         labelledBy="contact-tab-forms"
+        className="space-y-6"
       >
-        <div className="max-w-3xl space-y-4 rounded-lg border border-zinc-200 bg-white p-4">
-          <div className="flex flex-wrap gap-2">
-            {forms.map((f) => (
-              <button
-                key={f.id}
-                type="button"
-                onClick={() => selectForm(f)}
-                className={`rounded px-2.5 py-1 text-xs font-medium ${
-                  selectedId === f.id ? 'bg-zinc-900 text-white' : 'bg-zinc-100 text-zinc-700 hover:bg-zinc-200'
-                }`}
-              >
-                {metadataLabel(f, 'title', f.title)} (#{f.id})
-              </button>
-            ))}
-          </div>
+        <div className="space-y-4 pt-1">
+          {forms.length > 0 && (
+            <div className="flex flex-wrap gap-2">
+              {forms.map((f) => (
+                <button
+                  key={f.id}
+                  type="button"
+                  onClick={() => selectForm(f)}
+                  className={`inline-flex h-8 items-center rounded-md px-3 text-xs font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-od-accent ${
+                    selectedId === f.id
+                      ? 'bg-od-accent text-white shadow-2xs'
+                      : 'border border-zinc-300 bg-white text-zinc-700 hover:border-zinc-400 hover:bg-zinc-50'
+                  }`}
+                >
+                  {metadataLabel(f, 'title', f.title)} (#{f.id})
+                </button>
+              ))}
+            </div>
+          )}
 
-          <form onSubmit={handleSaveForm} className="space-y-3">
+          <form onSubmit={handleSaveForm} className="space-y-4">
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
               <label className="block text-xs font-medium text-zinc-700">{__("Slug")}<input
                   type="text"
                   value={slug}
                   onChange={(e) => {setSlug(e.target.value);setSlugEdited(true);}}
-                  className="mt-1 w-full rounded border border-zinc-300 px-2.5 py-1.5 text-sm"
+                  className="mt-1 h-9 w-full min-w-0 rounded-md border border-zinc-300 bg-white px-3 text-sm text-zinc-900 focus-visible:outline-2 focus-visible:outline-od-accent"
                   required
                 />
               </label>
@@ -259,7 +265,7 @@ export function ContactPanel({ csrfToken, initialTab = 'forms', onDirtyChange, o
                   type="text"
                   value={title}
                   onChange={(e) => {setTitle(e.target.value);if(selectedId===null&&!slugEdited)setSlug(slugFromTitle(e.target.value));}}
-                  className="mt-1 w-full rounded border border-zinc-300 px-2.5 py-1.5 text-sm"
+                  className="mt-1 h-9 w-full min-w-0 rounded-md border border-zinc-300 bg-white px-3 text-sm text-zinc-900 focus-visible:outline-2 focus-visible:outline-od-accent"
                   required
                 />
               </label>
@@ -269,28 +275,29 @@ export function ContactPanel({ csrfToken, initialTab = 'forms', onDirtyChange, o
               <label className="block text-xs font-medium text-zinc-700">{__("Status")}<select
                   value={status}
                   onChange={(e) => setStatus(e.target.value as 'active' | 'disabled')}
-                  className="mt-1 w-full rounded border border-zinc-300 px-2.5 py-1.5 text-sm"
+                  className="mt-1 h-9 w-full min-w-0 rounded-md border border-zinc-300 bg-white px-2.5 text-sm text-zinc-900 focus-visible:outline-2 focus-visible:outline-od-accent"
                 >
                   <option value="active">{_x("Active", "feature.contact")}</option>
                   <option value="disabled">{_x("Disabled", "feature.contact")}</option>
                 </select>
               </label>
               <label className="block text-xs font-medium text-zinc-700">{__("Reply-To field (optional)")}
-                <select value={replyToField} onChange={e=>setReplyToField(e.target.value)} className="mt-1 w-full rounded border border-zinc-300 px-2.5 py-1.5 text-sm">
+                <select value={replyToField} onChange={e=>setReplyToField(e.target.value)} className="mt-1 h-9 w-full min-w-0 rounded-md border border-zinc-300 bg-white px-2.5 text-sm text-zinc-900 focus-visible:outline-2 focus-visible:outline-od-accent">
                   <option value="">{__("None")}</option>{fields.filter(f=>f.kind==='email').map(f=><option key={f.key} value={f.key}>{metadataLabel(f, 'label', f.label)}</option>)}
                 </select>
               </label>
             </div>
 
-            <div className="space-y-2">
-              <div className="flex items-center justify-between">
+            <div className="space-y-2.5">
+              <div className="flex flex-wrap items-center justify-between gap-2">
                 <span className="text-xs font-medium text-zinc-700">{__("Fields ({{count}}/20)", { count: fields.length })}</span>
-                <button
+                <AdminButton
                   type="button"
+                  variant="secondary"
+                  size="sm"
                   onClick={handleAddField}
                   disabled={fields.length >= 20}
-                  className="text-xs font-medium text-indigo-600 hover:underline disabled:opacity-50"
-                >{_x("+ Add field", "feature.contact")}</button>
+                >{_x("+ Add field", "feature.contact")}</AdminButton>
               </div>
               <div className="hidden grid-cols-12 items-center gap-2 px-2 text-[11px] font-semibold uppercase tracking-wide text-zinc-500 sm:grid">
                 <span className="col-span-3">{__("Key")}</span>
@@ -346,21 +353,24 @@ export function ContactPanel({ csrfToken, initialTab = 'forms', onDirtyChange, o
               ))}
             </div>
 
-            <div className="flex items-center gap-2 pt-2">
-              <button
+            <div className="flex flex-wrap items-center gap-2 pt-2">
+              <AdminButton
                 type="submit"
+                variant="primary"
+                size="md"
+                loading={busy}
                 disabled={busy}
-                className="rounded bg-zinc-900 px-3 py-1.5 text-sm font-medium text-white hover:bg-zinc-800 disabled:opacity-50"
               >
                 {selectedId == null ? __("Create form") : __("Save form")}
-              </button>
+              </AdminButton>
               {selectedId != null && (
-                <button
+                <AdminButton
                   type="button"
+                  variant="danger"
+                  size="md"
                   disabled={busy}
                   onClick={() => setConfirmDeleteFormOpen(true)}
-                  className="rounded border border-rose-300 px-3 py-1.5 text-sm font-medium text-rose-700 hover:bg-rose-50 disabled:opacity-50"
-                >{__("Delete form")}</button>
+                >{__("Delete form")}</AdminButton>
               )}
             </div>
           </form>
@@ -375,7 +385,7 @@ export function ContactPanel({ csrfToken, initialTab = 'forms', onDirtyChange, o
             onApiError={onApiError}
           />
         ) : (
-          <div className="max-w-3xl rounded-lg border border-dashed border-zinc-300 bg-zinc-50 p-4 text-xs text-zinc-600">
+          <div className="rounded-xl border border-dashed border-zinc-300 bg-zinc-50/60 p-4 text-xs text-zinc-600">
             {__("Save this contact form first to connect Google Sheets sync.")}
           </div>
         )}

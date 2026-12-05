@@ -188,9 +188,11 @@ export function TaxonomyPage({
           <h2 className="text-base font-semibold text-zinc-950">
             {definition?.label ?? (kind === 'category' ? _x("Category", "feature.content") : kind === 'tag' ? __("Tags") : kind)} ({terms.length})
           </h2>
-          <p className="mt-0.5 text-xs text-zinc-500">
-            {definition?.hierarchical ? __("Hierarchical taxonomies support up to 8 levels; the parent can change without changing the ID.") : __("Flat taxonomies have no parent; changing the name or slug preserves the ID.")}
-          </p>
+          {definition && (
+            <p className="mt-0.5 text-xs text-zinc-500">
+              {definition.hierarchical ? __("Hierarchical taxonomies support up to 8 levels; the parent can change without changing the ID.") : __("Flat taxonomies have no parent; changing the name or slug preserves the ID.")}
+            </p>
+          )}
           {!admin && user && <p className="mt-0.5 text-xs text-zinc-500">{__("Editors can edit authorized extension fields; only admins can edit core properties.")}</p>}
           {definition && (definition.provider_status !== 'active' || definition.declaration_state !== 'declared') &&
             <p className="mt-0.5 text-xs text-amber-700">{__("Taxonomy is inactive; saved terms remain visible.")}</p>}
@@ -200,7 +202,7 @@ export function TaxonomyPage({
             <AdminButton variant="secondary" size="sm" disabled={busy}
               onClick={() => onNavigateHash('#/content-structure/taxonomies')}>{__("Taxonomy definitions")}</AdminButton>
           )}
-          <AdminButton variant="secondary" size="sm" disabled={loading || busy}
+          <AdminButton variant="secondary" size="sm" loading={loading} disabled={loading || busy}
             onClick={() => void refresh()}>{__("Refresh")}</AdminButton>
           {canCreateTerms && routeMode === 'edit' && (
             <AdminButton variant="primary" size="sm" disabled={busy || loading || !definition || definition.provider_status !== 'active' || definition.declaration_state !== 'declared'}
@@ -220,7 +222,7 @@ export function TaxonomyPage({
               <input id="taxonomy-search" type="search" value={search}
                 onChange={event => { setSearch(event.target.value); setPage(0); }}
                 placeholder={__("Enter name, slug or ID...")}
-                className="h-9 w-full rounded-md border border-zinc-300 bg-white px-2.5 text-sm text-zinc-900" />
+                className="h-9 w-full rounded-md border border-zinc-300 bg-white px-2.5 text-sm text-zinc-900 focus-visible:outline-2 focus-visible:outline-od-accent" />
             </label>
             {localeState.hasMultipleLocales && (
               <label className="flex flex-col gap-1 text-xs font-medium text-zinc-600">
@@ -233,7 +235,7 @@ export function TaxonomyPage({
                     setFilterLocale(event.target.value);
                     setPage(0);
                   }}
-                  className="h-9 rounded-md border border-zinc-300 bg-white px-2.5 text-sm text-zinc-900"
+                  className="h-9 rounded-md border border-zinc-300 bg-white px-2.5 text-sm text-zinc-900 focus-visible:outline-2 focus-visible:outline-od-accent"
                 >
                   <option value="all">{__("All languages")}</option>
                   {localeState.allLocales.map((loc) => (
@@ -245,9 +247,10 @@ export function TaxonomyPage({
               </label>
             )}
           </div>
-          {admin && <div className="flex items-center justify-between gap-3 text-xs text-zinc-700">
+          {admin && (terms.length > 0 || selectedIds.size > 0) && <div className="flex items-center justify-between gap-3 text-xs text-zinc-700">
             <label className="flex items-center gap-2">
               <input type="checkbox" disabled={loading || busy || !visible.length}
+                className="h-4 w-4 shrink-0 rounded border-zinc-300 accent-od-accent focus-visible:outline-2 focus-visible:outline-od-accent"
                 checked={visible.length > 0 && visible.every(({ term }) => selectedIds.has(term.id))}
                 onChange={event => setSelectedIds(previous => {
                   const next = new Set(previous);
@@ -276,9 +279,10 @@ export function TaxonomyPage({
                       : 'border-zinc-200 bg-white hover:bg-zinc-50/70'
                   }`}
                 >
-                  <div className="flex min-w-0 flex-wrap items-center justify-between gap-3">
-                    <div className="flex min-w-0 flex-1 items-center gap-3">
+                  <div className="flex min-w-0 flex-col gap-2.5">
+                    <div className="flex min-w-0 items-start gap-3">
                       {admin && <input type="checkbox" disabled={busy || loading}
+                        className="mt-0.5 h-4 w-4 shrink-0 rounded border-zinc-300 accent-od-accent focus-visible:outline-2 focus-visible:outline-od-accent"
                         aria-label={__("Select {{name}}", { name: term.name })} checked={selectedIds.has(term.id)}
                         onChange={event => setSelectedIds(previous => {
                           const next = new Set(previous);
@@ -292,7 +296,7 @@ export function TaxonomyPage({
                           className="h-10 w-10 shrink-0 rounded-md border border-zinc-200 bg-zinc-50 object-cover"
                         />
                       )}
-                      <div className="min-w-0 space-y-0.5">
+                      <div className="min-w-0 flex-1 space-y-0.5">
                         <h3 className="break-words text-sm font-semibold text-zinc-950">
                           {definition?.hierarchical && depth > 0 && <span aria-hidden="true" className="mr-1 text-zinc-400">{'— '.repeat(Math.min(depth, 7))}</span>}
                           {term.name}
@@ -302,16 +306,16 @@ export function TaxonomyPage({
                             </span>
                           )}
                         </h3>
-                        <p className="break-all text-xs text-zinc-500">/{term.slug} · ID #{term.id} · v{term.version}{typeof term.sort_order === 'number' && term.sort_order !== 0 ? ` · #${term.sort_order}` : ''}</p>
+                        <p className="break-words text-xs text-zinc-500">/{term.slug} · ID #{term.id} · v{term.version}{typeof term.sort_order === 'number' && term.sort_order !== 0 ? ` · #${term.sort_order}` : ''}</p>
                         {term.description && <p className="line-clamp-2 text-xs text-zinc-600">{metadataLabel(term, 'description', term.description)}</p>}
                         {definition?.hierarchical && <p className="text-xs text-zinc-500">
                           {term.parent_id === null ? __("Root category") : __("Parent: {{parent}}", { parent: byId.get(term.parent_id)?.name ?? `#${term.parent_id}` })} {__("· Level")}{' '}{depth + 1}
                         </p>}
                       </div>
                     </div>
-                    <div className="flex flex-wrap gap-1.5">
+                    <div className="flex flex-wrap items-center justify-end gap-1.5 border-t border-zinc-100 pt-2.5">
                       {term.public_url?.startsWith('/') && !term.public_url.startsWith('//') &&
-                        <a className="inline-flex items-center rounded-md border border-zinc-300 px-2.5 py-1.5 text-xs font-medium text-zinc-700"
+                        <a className="inline-flex h-8 items-center rounded-md border border-zinc-300 bg-white px-2.5 text-xs font-medium text-zinc-700 transition-colors hover:border-zinc-400 hover:bg-zinc-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-od-accent"
                           href={term.public_url} target="_blank" rel="noopener noreferrer">{__("View archive")}</a>}
 
                       <AdminButton variant={isSelected ? 'primary' : 'secondary'} size="sm" disabled={busy}
@@ -326,16 +330,18 @@ export function TaxonomyPage({
               );
             })}
           </div>
-          <nav aria-label={__("Taxonomy pagination")} className="flex flex-wrap items-center justify-between gap-3 text-xs text-zinc-600">
-            <span>{__("Showing")}{' '}{filtered.length ? currentPage * PAGE_SIZE + 1 : 0}–{Math.min(filtered.length, (currentPage + 1) * PAGE_SIZE)} / {filtered.length}</span>
-            <div className="flex items-center gap-2">
-              <AdminButton variant="secondary" size="sm" disabled={loading || currentPage === 0}
-                onClick={() => setPage(currentPage - 1)}>{__("Previous")}</AdminButton>
-              <span className="tabular-nums">{__("Page {{page}}", { page: formatNumber(currentPage + 1) })}/{formatNumber(pages)}</span>
-              <AdminButton variant="secondary" size="sm" disabled={loading || currentPage + 1 >= pages}
-                onClick={() => setPage(currentPage + 1)}>{__("Next")}</AdminButton>
-            </div>
-          </nav>
+          {filtered.length > 0 && (
+            <nav aria-label={__("Taxonomy pagination")} className="flex flex-wrap items-center justify-between gap-3 text-xs text-zinc-600">
+              <span>{__("Showing")}{' '}{filtered.length ? currentPage * PAGE_SIZE + 1 : 0}–{Math.min(filtered.length, (currentPage + 1) * PAGE_SIZE)} / {filtered.length}</span>
+              <div className="flex items-center gap-2">
+                <AdminButton variant="secondary" size="sm" disabled={loading || currentPage === 0}
+                  onClick={() => setPage(currentPage - 1)}>{__("Previous")}</AdminButton>
+                <span className="tabular-nums">{__("Page {{page}}", { page: formatNumber(currentPage + 1) })}/{formatNumber(pages)}</span>
+                <AdminButton variant="secondary" size="sm" disabled={loading || currentPage + 1 >= pages}
+                  onClick={() => setPage(currentPage + 1)}>{__("Next")}</AdminButton>
+              </div>
+            </nav>
+          )}
         </div>
 
         <div className="min-w-0" data-testid="taxonomy-form-column">

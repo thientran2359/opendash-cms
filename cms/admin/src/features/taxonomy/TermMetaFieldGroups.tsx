@@ -52,8 +52,8 @@ export const TermMetaFieldGroups: React.FC<TermMetaFieldGroupsProps> = ({
         const isCollapsed = grp.presentation.collapsible && Boolean(collapsed[grp.group_id]);
         const readOnlySet = new Set(grp.read_only_keys);
         const containerClass = grp.presentation.style === 'seamless'
-          ? 'space-y-3 py-1'
-          : 'space-y-3 rounded-lg border border-zinc-200 bg-zinc-50/70 p-4';
+          ? 'm-0 min-w-0 border-0 p-0 space-y-3 py-1'
+          : 'm-0 min-w-0 space-y-3 rounded-lg border border-zinc-200 bg-white p-4';
 
         return (
           <fieldset
@@ -61,27 +61,26 @@ export const TermMetaFieldGroups: React.FC<TermMetaFieldGroupsProps> = ({
             className={containerClass}
             data-term-group={grp.group_id}
           >
-            <legend className="px-1 text-sm font-semibold text-zinc-900">{metadataLabel(grp, 'title', grp.title)}</legend>
-            {(grp.description || grp.presentation.collapsible) && (
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                {grp.description ? (
-                  <p className="text-xs text-zinc-500">{metadataLabel(grp, 'description', grp.description)}</p>
-                ) : (
-                  <span />
-                )}
-                {grp.presentation.collapsible && (
-                  <AdminButton
-                    type="button"
-                    variant="secondary"
-                    size="sm"
-                    aria-expanded={!isCollapsed}
-                    onClick={() => setCollapsed(prev => ({ ...prev, [grp.group_id]: !prev[grp.group_id] }))}
-                  >
-                    {isCollapsed ? __("Expand") : __("Collapse")}
-                  </AdminButton>
+            <legend className="sr-only">{metadataLabel(grp, 'title', grp.title)}</legend>
+            <div className="flex flex-wrap items-start justify-between gap-2">
+              <div>
+                <h3 className="text-sm font-semibold text-zinc-900">{metadataLabel(grp, 'title', grp.title)}</h3>
+                {grp.description && (
+                  <p className="mt-0.5 text-xs text-zinc-500">{metadataLabel(grp, 'description', grp.description)}</p>
                 )}
               </div>
-            )}
+              {grp.presentation.collapsible && (
+                <AdminButton
+                  type="button"
+                  variant="secondary"
+                  size="sm"
+                  aria-expanded={!isCollapsed}
+                  onClick={() => setCollapsed(prev => ({ ...prev, [grp.group_id]: !prev[grp.group_id] }))}
+                >
+                  {isCollapsed ? __("Expand") : __("Collapse")}
+                </AdminButton>
+              )}
+            </div>
             {!isCollapsed && (
               <UnifiedFieldForm
                 context="term"

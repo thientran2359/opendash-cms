@@ -4,7 +4,7 @@ import React, { useEffect, useState } from 'react';
 import { getEffectiveEditorConfig, type ContentListColumn, type ContentListColumnKind } from '../../api/content.ts';
 import type { FieldSpec } from '../../fields/types.ts';
 import type { TaxonomyDefinition } from '../../api/taxonomy.ts';
-import { AdminButton } from '../../components/AdminPrimitives.tsx';
+import { AdminAlert, AdminButton } from '../../components/AdminPrimitives.tsx';
 import { __, useI18n } from '../../i18n/index.tsx';
 const MAX_COLUMNS = 8;
 const SELECT_CLASS =
@@ -73,10 +73,10 @@ export const ContentTypeColumnsEditor: React.FC<ContentTypeColumnsEditorProps> =
   };
 
   return (
-    <fieldset className="space-y-3 rounded-lg border border-zinc-200 bg-zinc-50/40 p-3.5">
-      <legend className="px-1 text-xs font-semibold uppercase tracking-wide text-zinc-700">
+    <div className="space-y-3 rounded-lg border border-zinc-200 bg-zinc-50/50 p-4">
+      <h4 className="text-xs font-semibold uppercase tracking-wide text-zinc-700">
         {__("Admin table columns (list_columns)")} ({columns.length}/{MAX_COLUMNS})
-      </legend>
+      </h4>
       <div className="flex flex-wrap items-center justify-between gap-2">
         <p className="text-xs text-zinc-500">
           {__("Configure extra columns shown in the Entry List table (Private field columns are filtered by role).")}
@@ -92,9 +92,14 @@ export const ContentTypeColumnsEditor: React.FC<ContentTypeColumnsEditorProps> =
         </AdminButton>
       </div>
 
-      {fieldsError && <p role="alert" className="text-xs text-rose-700">{fieldsError}{' '}
-        <button type="button" disabled={disabled} onClick={() => setRetry(value => value + 1)}>{__("Retry")}</button>
-      </p>}
+      {fieldsError && (
+        <AdminAlert tone="error" className="flex flex-wrap items-center justify-between gap-2">
+          <span>{fieldsError}</span>
+          <AdminButton type="button" variant="secondary" size="sm" disabled={disabled} onClick={() => setRetry(value => value + 1)}>
+            {__("Retry")}
+          </AdminButton>
+        </AdminAlert>
+      )}
       <span className="sr-only" aria-live="polite">{liveStatus}</span>
 
       {columns.length === 0 ? (
@@ -186,7 +191,7 @@ export const ContentTypeColumnsEditor: React.FC<ContentTypeColumnsEditorProps> =
                   disabled={disabled || idx === 0}
                   aria-label={__("Move column {{value1}} up", { value1: idx + 1 })}
                   onClick={() => moveColumn(idx, -1)}
-                  className="inline-flex h-8 w-8 items-center justify-center rounded border border-zinc-300 bg-white text-xs text-zinc-700 hover:bg-zinc-50 disabled:opacity-40"
+                  className="inline-flex h-8 w-8 items-center justify-center rounded-md border border-zinc-300 bg-white text-xs text-zinc-700 transition-colors hover:bg-zinc-50 focus-visible:outline-2 focus-visible:outline-od-accent disabled:opacity-40"
                 >
                   ↑
                 </button>
@@ -195,7 +200,7 @@ export const ContentTypeColumnsEditor: React.FC<ContentTypeColumnsEditorProps> =
                   disabled={disabled || idx === columns.length - 1}
                   aria-label={__("Move column {{value1}} down", { value1: idx + 1 })}
                   onClick={() => moveColumn(idx, 1)}
-                  className="inline-flex h-8 w-8 items-center justify-center rounded border border-zinc-300 bg-white text-xs text-zinc-700 hover:bg-zinc-50 disabled:opacity-40"
+                  className="inline-flex h-8 w-8 items-center justify-center rounded-md border border-zinc-300 bg-white text-xs text-zinc-700 transition-colors hover:bg-zinc-50 focus-visible:outline-2 focus-visible:outline-od-accent disabled:opacity-40"
                 >
                   ↓
                 </button>
@@ -204,7 +209,7 @@ export const ContentTypeColumnsEditor: React.FC<ContentTypeColumnsEditorProps> =
                   disabled={disabled}
                   aria-label={__("Remove column {{value1}}", { value1: idx + 1 })}
                   onClick={() => removeColumn(idx)}
-                  className="inline-flex h-8 items-center rounded border border-rose-200 bg-white px-2 text-xs font-medium text-rose-600 hover:bg-rose-50 disabled:opacity-40"
+                  className="inline-flex h-8 w-8 items-center justify-center rounded-md border border-rose-200 bg-rose-50 text-xs font-medium text-rose-700 transition-colors hover:bg-rose-100 focus-visible:outline-2 focus-visible:outline-od-accent disabled:opacity-40"
                 >
                   ×
                 </button>
@@ -213,6 +218,6 @@ export const ContentTypeColumnsEditor: React.FC<ContentTypeColumnsEditorProps> =
           ))}
         </ul>
       )}
-    </fieldset>
+    </div>
   );
 };

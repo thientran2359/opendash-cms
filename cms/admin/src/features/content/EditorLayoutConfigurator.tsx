@@ -96,7 +96,14 @@ export const EditorLayoutConfigurator: React.FC<EditorLayoutConfiguratorProps> =
     onVersionChangeRef.current?.(snapshot?.version ?? null);
   }, [snapshot?.version]);
 
-  if (loadError) return <AdminAlert tone="error">{loadError}<AdminButton onClick={() => void load()}>{__("Retry")}</AdminButton></AdminAlert>;
+  if (loadError) {
+    return (
+      <AdminAlert tone="error" className="flex flex-wrap items-center justify-between gap-2">
+        <span>{loadError}</span>
+        <AdminButton variant="secondary" size="sm" onClick={() => void load()}>{__("Retry")}</AdminButton>
+      </AdminAlert>
+    );
+  }
   if (!snapshot || !layout) {
     return <p className="text-sm text-zinc-600">{__("Loading editor layout configuration...")}</p>;
   }
@@ -287,10 +294,10 @@ export const EditorLayoutConfigurator: React.FC<EditorLayoutConfiguratorProps> =
                   setDragItem(null);
                 }
               }}
-              className="space-y-2 rounded-md border border-zinc-200 bg-white px-2.5 py-2 text-xs"
+              className="space-y-2.5 rounded-lg border border-zinc-200 bg-white p-3 text-xs"
             >
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <div className="flex items-center gap-1.5">
+              <div className="flex min-w-0 flex-col gap-2">
+                <div className="flex min-w-0 flex-wrap items-center gap-1.5">
                   <span className="cursor-grab text-zinc-400 select-none" aria-hidden="true">⋮⋮</span>
                   <span className="font-semibold text-zinc-900">{def?.title ?? pl.panel_id}</span>
                   <span className="font-mono text-zinc-400">({pl.panel_id})</span>
@@ -301,7 +308,7 @@ export const EditorLayoutConfigurator: React.FC<EditorLayoutConfiguratorProps> =
                     disabled={idx === 0}
                     aria-label={__("Move panel {{value1}} up", { value1: def?.title ?? pl.panel_id })}
                     onClick={() => stepPanel(pl.panel_id, region, -1)}
-                    className="inline-flex h-6 w-6 items-center justify-center rounded border border-zinc-300 bg-white text-zinc-700 hover:bg-zinc-50 disabled:opacity-40"
+                    className="inline-flex h-8 w-8 items-center justify-center rounded-md border border-zinc-300 bg-white text-zinc-700 transition-colors hover:bg-zinc-50 focus-visible:outline-2 focus-visible:outline-od-accent disabled:opacity-40"
                   >
                     ↑
                   </button>
@@ -310,24 +317,26 @@ export const EditorLayoutConfigurator: React.FC<EditorLayoutConfiguratorProps> =
                     disabled={idx === layout.regions[region].length - 1}
                     aria-label={__("Move panel {{value1}} down", { value1: def?.title ?? pl.panel_id })}
                     onClick={() => stepPanel(pl.panel_id, region, 1)}
-                    className="inline-flex h-6 w-6 items-center justify-center rounded border border-zinc-300 bg-white text-zinc-700 hover:bg-zinc-50 disabled:opacity-40"
+                    className="inline-flex h-8 w-8 items-center justify-center rounded-md border border-zinc-300 bg-white text-zinc-700 transition-colors hover:bg-zinc-50 focus-visible:outline-2 focus-visible:outline-od-accent disabled:opacity-40"
                   >
                     ↓
                   </button>
-                  <label className="inline-flex items-center gap-1 text-zinc-700">
+                  <label className="inline-flex items-center gap-1.5 text-zinc-700">
                     <input
                       type="checkbox"
                       checked={pl.enabled}
                       disabled={Boolean(def?.required_core)}
+                      className="h-4 w-4 rounded border-zinc-300 accent-od-accent focus-visible:outline-2 focus-visible:outline-od-accent"
                       onChange={() => updatePlacement(pl.panel_id, region, { enabled: !pl.enabled })}
                     />
                     {__("Show")}
                   </label>
                   {def?.collapsible !== false && (
-                    <label className="inline-flex items-center gap-1 text-zinc-700">
+                    <label className="inline-flex items-center gap-1.5 text-zinc-700">
                       <input
                         type="checkbox"
                         checked={pl.collapsed_by_default}
+                        className="h-4 w-4 rounded border-zinc-300 accent-od-accent focus-visible:outline-2 focus-visible:outline-od-accent"
                         onChange={e => updatePlacement(pl.panel_id, region, { collapsed_by_default: e.target.checked })}
                       />
                       {__("Collapsed")}
@@ -335,7 +344,7 @@ export const EditorLayoutConfigurator: React.FC<EditorLayoutConfiguratorProps> =
                   )}
                   <select
                     aria-label={__("Region for {{value1}}", { value1: pl.panel_id })}
-                    className="h-7 rounded border border-zinc-300 bg-white px-1.5 text-xs text-zinc-800 focus-visible:outline-2 focus-visible:outline-od-accent"
+                    className="h-8 rounded-md border border-zinc-300 bg-white px-2 text-xs text-zinc-800 focus-visible:outline-2 focus-visible:outline-od-accent"
                     value={region}
                     onChange={e => movePanelToRegion(pl.panel_id, region, e.target.value as RegionKey)}
                   >
@@ -344,23 +353,24 @@ export const EditorLayoutConfigurator: React.FC<EditorLayoutConfiguratorProps> =
                     ))}
                   </select>
                   {isContentFieldsPanel && (
-                    <button
+                    <AdminButton
                       type="button"
+                      variant="secondary"
+                      size="sm"
                       onClick={() => setExpandedSubgroupsPanel(prev => (prev === pl.panel_id ? null : pl.panel_id))}
-                      className="h-7 rounded border border-zinc-300 bg-white px-2 text-xs font-medium text-zinc-700 hover:bg-zinc-50"
                     >
                       {__("Subgroups ({{value1}})", { value1: pl.subgroups.length })}
-                    </button>
+                    </AdminButton>
                   )}
                 </div>
               </div>
 
               {isContentFieldsPanel && subgroupsOpen && (
-                <div className="space-y-2 rounded border border-zinc-200 bg-zinc-50 p-2.5">
+                <div className="space-y-2 rounded-lg border border-zinc-200 bg-zinc-50 p-3">
                   <div className="flex flex-wrap items-center gap-2">
                     <input
                       type="text"
-                      className="h-7 flex-1 rounded border border-zinc-300 bg-white px-2 text-xs"
+                      className="h-8 min-w-[140px] flex-1 rounded-md border border-zinc-300 bg-white px-2.5 text-xs text-zinc-900 focus-visible:outline-2 focus-visible:outline-od-accent"
                       placeholder={__("New subgroup title…")}
                       value={newSubgroupTitle}
                       maxLength={80}
@@ -377,26 +387,28 @@ export const EditorLayoutConfigurator: React.FC<EditorLayoutConfiguratorProps> =
                     </AdminButton>
                   </div>
                   {pl.subgroups.map(sg => (
-                    <div key={sg.subgroup_id} className="space-y-1.5 rounded border border-zinc-200 bg-white p-2">
-                      <div className="flex items-center justify-between gap-2">
+                    <div key={sg.subgroup_id} className="space-y-2 rounded-md border border-zinc-200 bg-white p-2.5">
+                      <div className="flex flex-wrap items-center justify-between gap-2">
                         <span className="font-semibold text-zinc-800">{metadataLabel(sg, 'title', sg.title)}</span>
-                        <button
+                        <AdminButton
                           type="button"
+                          variant="danger"
+                          size="sm"
                           onClick={() => removeSubgroup(pl.panel_id, region, sg.subgroup_id)}
-                          className="text-xs font-medium text-rose-600 hover:underline"
                         >
                           {__("Remove subgroup")}
-                        </button>
+                        </AdminButton>
                       </div>
                       {panelFieldKeys.length === 0 ? (
                         <p className="text-[11px] text-zinc-500">{__("No active fields available to assign.")}</p>
                       ) : (
                         <div className="flex flex-wrap gap-2">
                           {panelFieldKeys.map(fk => (
-                            <label key={fk} className="inline-flex items-center gap-1 rounded border border-zinc-200 bg-zinc-50 px-2 py-0.5 text-[11px] text-zinc-700">
+                            <label key={fk} className="inline-flex items-center gap-1.5 rounded-md border border-zinc-200 bg-zinc-50 px-2 py-1 text-[11px] text-zinc-700">
                               <input
                                 type="checkbox"
                                 checked={sg.field_keys.includes(fk)}
+                                className="h-4 w-4 rounded border-zinc-300 accent-od-accent focus-visible:outline-2 focus-visible:outline-od-accent"
                                 onChange={e => toggleSubgroupField(pl.panel_id, region, sg.subgroup_id, fk, e.target.checked)}
                               />
                               <span>{effectiveCfg?.effective_fields[fk]?.definition.label ?? fk} ({fk})</span>
@@ -416,7 +428,7 @@ export const EditorLayoutConfigurator: React.FC<EditorLayoutConfiguratorProps> =
   );
 
   return (
-    <div className="space-y-5 rounded-xl border border-zinc-200 bg-white p-5" data-testid="editor-layout-configurator">
+    <div className="space-y-5 pt-1" data-testid="editor-layout-configurator">
       <div className="flex flex-wrap items-start justify-between gap-3 border-b border-zinc-100 pb-3">
         <div>
           <div className="flex flex-wrap items-center gap-2">
@@ -434,7 +446,7 @@ export const EditorLayoutConfigurator: React.FC<EditorLayoutConfiguratorProps> =
               {__("Discard changes")}
             </AdminButton>
           )}
-          <AdminButton variant="primary" size="md" onClick={() => void handleSave()} disabled={!dirty || saving || !csrfToken}>
+          <AdminButton variant="primary" size="md" loading={saving} onClick={() => void handleSave()} disabled={!dirty || saving || !csrfToken}>
             {saving ? __("Saving layout...") : __("Save layout")}
           </AdminButton>
         </div>

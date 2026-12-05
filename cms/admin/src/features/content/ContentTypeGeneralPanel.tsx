@@ -92,14 +92,14 @@ export const ContentTypeGeneralPanel: React.FC<ContentTypeGeneralPanelProps> = (
 
   if (!canEditSettings && isPattern) {
     return (
-      <div className="rounded-xl border border-zinc-200 bg-white p-5">
-        <p className="text-sm text-zinc-600">{__("Pattern is a private content type and its configuration cannot be changed.")}</p>
-      </div>
+      <p className="rounded-lg border border-zinc-200 bg-zinc-50/50 p-4 text-sm text-zinc-600">
+        {__("Pattern is a private content type and its configuration cannot be changed.")}
+      </p>
     );
   }
 
   return (
-    <div className="rounded-xl border border-zinc-200 bg-white p-5">
+    <div className="space-y-4 pt-1">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h4 className="text-sm font-semibold text-zinc-950">
           {__("Configuration:")}{' '}{metadataLabel(activeType.descriptor, 'label', activeType.descriptor.label)}
@@ -167,59 +167,63 @@ export const ContentTypeGeneralPanel: React.FC<ContentTypeGeneralPanelProps> = (
         )}
 
         <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
-          <fieldset className="space-y-3 rounded-lg border border-zinc-200 bg-zinc-50/40 p-3.5">
-            <legend className="px-1 text-xs font-semibold uppercase tracking-wide text-zinc-700">{__("Visibility, archive & routing")}</legend>
+          <div className="space-y-3 rounded-lg border border-zinc-200 bg-zinc-50/50 p-4">
+            <h4 className="text-xs font-semibold uppercase tracking-wide text-zinc-700">{__("Visibility, archive & routing")}</h4>
             {canEditSettings && (
               <>
                 <label className="flex items-center gap-2 text-sm text-zinc-800">
                   <input type="checkbox" checked={editSettings.public} disabled={locked}
+                    className="h-4 w-4 shrink-0 rounded border-zinc-300 accent-od-accent focus-visible:outline-2 focus-visible:outline-od-accent"
                     onChange={e => onChangeSettings({ public: e.target.checked })} />
                   <span>{__("Public content (public)")}</span>
                 </label>
                 <label className="flex items-center gap-2 text-sm text-zinc-800">
                   <input type="checkbox" checked={Boolean(editSettings.has_archive)} disabled={locked}
+                    className="h-4 w-4 shrink-0 rounded border-zinc-300 accent-od-accent focus-visible:outline-2 focus-visible:outline-od-accent"
                     onChange={e => onChangeSettings({ has_archive: e.target.checked })} />
                   <span>{__("Enable archive (has_archive)")}</span>
                 </label>
                 <label className="flex items-center gap-2 text-sm text-zinc-800">
                   <input type="checkbox" checked={Boolean(editSettings.hierarchical)} disabled={locked}
+                    className="h-4 w-4 shrink-0 rounded border-zinc-300 accent-od-accent focus-visible:outline-2 focus-visible:outline-od-accent"
                     onChange={e => onChangeSettings({ hierarchical: e.target.checked })} />
                   <span>{__("Hierarchical parent-child tree (hierarchical)")}</span>
                 </label>
                 <label className="flex items-center gap-2 text-sm text-zinc-800">
                   <input type="checkbox" checked={Boolean(editSettings.exclude_from_sitemap)} disabled={locked}
+                    className="h-4 w-4 shrink-0 rounded border-zinc-300 accent-od-accent focus-visible:outline-2 focus-visible:outline-od-accent"
                     onChange={e => onChangeSettings({ exclude_from_sitemap: e.target.checked })} />
                   <span>{__("Exclude from sitemap.xml")}</span>
                 </label>
-                <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
-                  <label className="flex flex-col gap-1 text-xs font-medium text-zinc-800">
-                    <span>{__("Publishing workflow")}</span>
-                    <select className={SELECT_CLASS} value={editSettings.publication}
-                      disabled={locked || isBuiltin}
-                      onChange={e => onChangeSettings({ publication: e.target.value as ContentPublicationPolicy })}>
-                      <option value="immediate">{__("Publish immediately (immediate)")}</option>
-                      <option value="draft_publish">{__("Save draft / Publish (draft_publish)")}</option>
-                    </select>
-                  </label>
+                <label className="flex flex-col gap-1 text-xs font-medium text-zinc-800">
+                  <span>{__("Publishing workflow")}</span>
+                  <select className={SELECT_CLASS} value={editSettings.publication}
+                    disabled={locked || isBuiltin}
+                    onChange={e => onChangeSettings({ publication: e.target.value as ContentPublicationPolicy })}>
+                    <option value="immediate">{__("Publish immediately (immediate)")}</option>
+                    <option value="draft_publish">{__("Save draft / Publish (draft_publish)")}</option>
+                  </select>
+                </label>
+                <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
                   <label className="flex flex-col gap-1 text-xs font-medium text-zinc-800">
                     <span>{__("Items per archive page")}</span>
                     <input type="number" min={1} max={100} className={INPUT_CLASS}
                       value={editSettings.archive_per_page ?? 12} disabled={locked}
                       onChange={e => onChangeSettings({ archive_per_page: Number(e.target.value) || 12 })} />
                   </label>
+                  <label className="flex flex-col gap-1 text-xs font-medium text-zinc-800">
+                    <span>{__("Default archive sort")}</span>
+                    <select className={SELECT_CLASS} value={editSettings.default_sort ?? 'published_at_desc'}
+                      disabled={locked}
+                      onChange={e => onChangeSettings({ default_sort: e.target.value as ContentDefaultSort })}>
+                      <option value="published_at_desc">{__("Newest published")}</option>
+                      <option value="created_at_desc">{__("Newest created")}</option>
+                      <option value="updated_at_desc">{__("Recently updated")}</option>
+                      <option value="title_asc">{__("Title (A-Z)")}</option>
+                      <option value="menu_order_asc">{__("Menu order ascending")}</option>
+                    </select>
+                  </label>
                 </div>
-                <label className="flex flex-col gap-1 text-xs font-medium text-zinc-800">
-                  <span>{__("Default archive sort")}</span>
-                  <select className={SELECT_CLASS} value={editSettings.default_sort ?? 'published_at_desc'}
-                    disabled={locked}
-                    onChange={e => onChangeSettings({ default_sort: e.target.value as ContentDefaultSort })}>
-                    <option value="published_at_desc">{__("Newest published")}</option>
-                    <option value="created_at_desc">{__("Newest created")}</option>
-                    <option value="updated_at_desc">{__("Recently updated")}</option>
-                    <option value="title_asc">{__("Title (A-Z)")}</option>
-                    <option value="menu_order_asc">{__("Menu order ascending")}</option>
-                  </select>
-                </label>
                 {isBuiltin && <p className="text-xs text-zinc-500">{__("Posts and pages always use Save draft / Publish.")}</p>}
               </>
             )}
@@ -241,16 +245,17 @@ export const ContentTypeGeneralPanel: React.FC<ContentTypeGeneralPanelProps> = (
                 </span>
               </label>
             )}
-          </fieldset>
+          </div>
 
           {canEditSettings && (
             <div className="space-y-4">
-              <fieldset className="space-y-2 rounded-lg border border-zinc-200 bg-zinc-50/40 p-3.5">
-                <legend className="px-1 text-xs font-semibold uppercase tracking-wide text-zinc-700">{__("Editor screen features")}</legend>
-                <div className="grid grid-cols-1 gap-1.5 sm:grid-cols-2">
+              <div className="space-y-2.5 rounded-lg border border-zinc-200 bg-zinc-50/50 p-4">
+                <h4 className="text-xs font-semibold uppercase tracking-wide text-zinc-700">{__("Editor screen features")}</h4>
+                <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
                   {supportOptions.map(opt => (
                     <label key={opt.key} className="flex items-center gap-2 text-sm text-zinc-800">
                       <input type="checkbox" checked={editSettings.supports.includes(opt.key)} disabled={locked}
+                        className="h-4 w-4 shrink-0 rounded border-zinc-300 accent-od-accent focus-visible:outline-2 focus-visible:outline-od-accent"
                         onChange={e => onToggleSupport(opt.key, e.target.checked)} />
                       <span>{metadataLabel(opt, 'label', opt.label)}</span>
                     </label>
@@ -259,16 +264,17 @@ export const ContentTypeGeneralPanel: React.FC<ContentTypeGeneralPanelProps> = (
                 <p className="text-xs text-zinc-500">
                   {__("Toggling features off hides their UI while preserving existing saved data.")}
                 </p>
-              </fieldset>
+              </div>
 
-              <fieldset className="space-y-2.5 rounded-lg border border-zinc-200 bg-zinc-50/40 p-3.5">
-                <legend className="px-1 text-xs font-semibold uppercase tracking-wide text-zinc-700">{__("Sidebar menu")}</legend>
+              <div className="space-y-3 rounded-lg border border-zinc-200 bg-zinc-50/50 p-4">
+                <h4 className="text-xs font-semibold uppercase tracking-wide text-zinc-700">{__("Sidebar menu")}</h4>
                 <label className="flex items-center gap-2 text-sm text-zinc-800">
                   <input type="checkbox" checked={editSettings.show_in_menu !== false} disabled={locked}
+                    className="h-4 w-4 shrink-0 rounded border-zinc-300 accent-od-accent focus-visible:outline-2 focus-visible:outline-od-accent"
                     onChange={e => onChangeSettings({ show_in_menu: e.target.checked })} />
                   <span>{__("Show in admin sidebar")}</span>
                 </label>
-                <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
+                <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
                   <label className="flex flex-col gap-1 text-xs font-medium text-zinc-800">
                     <span>{__("Menu label")}</span>
                     <input type="text" className={INPUT_CLASS} value={editSettings.menu_name ?? ''}
@@ -276,9 +282,15 @@ export const ContentTypeGeneralPanel: React.FC<ContentTypeGeneralPanelProps> = (
                       onChange={e => onChangeSettings({ menu_name: e.target.value || null })} />
                   </label>
                   <label className="flex flex-col gap-1 text-xs font-medium text-zinc-800">
+                    <span>{__("Menu position")}</span>
+                    <input type="number" min={0} max={1000} className={INPUT_CLASS}
+                      value={editSettings.menu_position ?? 50} disabled={locked}
+                      onChange={e => onChangeSettings({ menu_position: Number(e.target.value) || 0 })} />
+                  </label>
+                  <label className="flex flex-col gap-1 text-xs font-medium text-zinc-800 sm:col-span-2">
                     <span>{__("Menu icon")}</span>
-                    <div className="flex items-center gap-1.5">
-                      <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded border border-zinc-200 bg-white text-zinc-700">
+                    <div className="flex items-center gap-2">
+                      <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-md border border-zinc-200 bg-white text-zinc-700">
                         {editSettings.menu_icon ? <CoreIconSvg name={editSettings.menu_icon} size={16} /> : '—'}
                       </span>
                       <select className={SELECT_CLASS} value={editSettings.menu_icon ?? ''} disabled={locked}
@@ -290,14 +302,8 @@ export const ContentTypeGeneralPanel: React.FC<ContentTypeGeneralPanelProps> = (
                       </select>
                     </div>
                   </label>
-                  <label className="flex flex-col gap-1 text-xs font-medium text-zinc-800">
-                    <span>{__("Menu position")}</span>
-                    <input type="number" min={0} max={1000} className={INPUT_CLASS}
-                      value={editSettings.menu_position ?? 50} disabled={locked}
-                      onChange={e => onChangeSettings({ menu_position: Number(e.target.value) || 0 })} />
-                  </label>
                 </div>
-              </fieldset>
+              </div>
             </div>
           )}
         </div>
@@ -328,6 +334,7 @@ export const ContentTypeGeneralPanel: React.FC<ContentTypeGeneralPanelProps> = (
             type="submit"
             variant="primary"
             size="md"
+            loading={savingSettings}
             disabled={!settingsChanged || settingsStale || !csrfToken || savingSettings || taxonomyBusy}
           >
             {savingSettings ? __("Saving...") : __("Save configuration")}
